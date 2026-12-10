@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://3jv11xkodouk"]
+
+[ext_resource type="Script" uid="uid://dtni63ighrkus" path="res://scripts/choose_trump.gd" id="1_00m2i"]
+[ext_resource type="Texture2D" uid="uid://dhobn6776bcgj" path="res://assets/blankCard.png" id="2_r5jfc"]
+[ext_resource type="Texture2D" uid="uid://ckuk02moe464w" path="res://assets/spade.png" id="3_l0bog"]
+[ext_resource type="Texture2D" uid="uid://b6kger28ab3aw" path="res://assets/heart.png" id="4_71ml4"]
+[ext_resource type="Texture2D" uid="uid://xit5j6x7l0fn" path="res://assets/club.png" id="5_00m2i"]
+[ext_resource type="Texture2D" uid="uid://c8cyrj1nsb3ib" path="res://assets/diamond.png" id="6_r5jfc"]
+
+[node name="ChooseTrump" type="Node2D" unique_id=919665423]
+script = ExtResource("1_00m2i")
+
+[node name="SpadeButton" type="TextureButton" parent="." unique_id=2096720385]
+offset_right = 51.0
+offset_bottom = 64.0
+texture_normal = ExtResource("2_r5jfc")
+ignore_texture_size = true
+stretch_mode = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="SpadeButton" unique_id=895749033]
+position = Vector2(25.5, 32)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("3_l0bog")
+
+[node name="HeartButton" type="TextureButton" parent="." unique_id=1713439185]
+offset_left = 65.0
+offset_right = 116.0
+offset_bottom = 64.0
+texture_normal = ExtResource("2_r5jfc")
+ignore_texture_size = true
+stretch_mode = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="HeartButton" unique_id=1051962082]
+position = Vector2(25.5, 32)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_71ml4")
+
+[node name="ClubButton" type="TextureButton" parent="." unique_id=41572797]
+offset_left = 130.0
+offset_right = 181.0
+offset_bottom = 64.0
+texture_normal = ExtResource("2_r5jfc")
+ignore_texture_size = true
+stretch_mode = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="ClubButton" unique_id=1503415320]
+position = Vector2(25.5, 32)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_00m2i")
+
+[node name="DiamondButton" type="TextureButton" parent="." unique_id=206964230]
+offset_left = 195.0
+offset_right = 246.0
+offset_bottom = 64.0
+texture_normal = ExtResource("2_r5jfc")
+ignore_texture_size = true
+stretch_mode = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="DiamondButton" unique_id=1734887426]
+position = Vector2(25.5, 32)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("6_r5jfc")
+
+[connection signal="pressed" from="SpadeButton" to="." method="_on_spade_button_pressed"]
+[connection signal="pressed" from="HeartButton" to="." method="_on_heart_button_pressed"]
+[connection signal="pressed" from="ClubButton" to="." method="_on_club_button_pressed"]
+[connection signal="pressed" from="DiamondButton" to="." method="_on_diamond_button_pressed"]

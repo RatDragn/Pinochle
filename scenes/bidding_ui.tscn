@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://d3yhre2hecsw6"]
+
+[ext_resource type="Script" uid="uid://by88qstl8v127" path="res://scripts/bidding_ui.gd" id="1_57saq"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_styi6"]
+bg_color = Color(0.2231029, 0.2231029, 0.22310287, 1)
+
+[sub_resource type="Theme" id="Theme_57saq"]
+default_font_size = 25
+
+[node name="BiddingUI" type="Node2D" unique_id=1872875997]
+script = ExtResource("1_57saq")
+
+[node name="Control" type="Control" parent="." unique_id=1285489756]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="Control" unique_id=723758419]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -300.0
+offset_right = 420.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_styi6")
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/PanelContainer" unique_id=1257612475]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/PanelContainer/MarginContainer" unique_id=1307218535]
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer" unique_id=2011895273]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="HighBidText" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/MarginContainer" unique_id=1865671073]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 25
+text = "Highest bid: 0"
+
+[node name="InputContainer" type="VBoxContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer" unique_id=1314039482]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer" unique_id=1644471934]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Bid amount"
+horizontal_alignment = 1
+
+[node name="BidInputBox" type="SpinBox" parent="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer" unique_id=346926680]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+theme = SubResource("Theme_57saq")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer" unique_id=1597674770]
+custom_minimum_size = Vector2(204, 0)
+layout_mode = 2
+
+[node name="PassButton" type="Button" parent="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer/HBoxContainer" unique_id=493705279]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Pass"
+
+[node name="SubmitButton" type="Button" parent="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer/HBoxContainer" unique_id=1927354505]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text = "Submit"
+
+[node name="InvalidBidText" type="Label" parent="Control" unique_id=531710916]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -81.5
+offset_top = 160.0
+offset_right = 81.5
+offset_bottom = 183.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 25
+vertical_alignment = 1
+
+[connection signal="pressed" from="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer/HBoxContainer/PassButton" to="." method="_on_pass_button_pressed"]
+[connection signal="pressed" from="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer/HBoxContainer/SubmitButton" to="." method="_on_submit_button_pressed"]

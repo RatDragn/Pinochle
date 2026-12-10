@@ -1,0 +1,133 @@
+[gd_scene format=3 uid="uid://2jfsth5jk728"]
+
+[ext_resource type="Script" uid="uid://cj60os3dx8qws" path="res://scripts/card_manager.gd" id="1_0wfyh"]
+[ext_resource type="Script" uid="uid://cjl8xajngbroj" path="res://scripts/bidding_manager.gd" id="2_ya4ey"]
+[ext_resource type="PackedScene" uid="uid://d3yhre2hecsw6" path="res://scenes/bidding_ui.tscn" id="3_a8y0u"]
+[ext_resource type="PackedScene" uid="uid://ow72r33uutnt" path="res://scenes/card_slot.tscn" id="3_sugp2"]
+[ext_resource type="AudioStream" uid="uid://cgvhwpisiqmx0" path="res://sounds/u_u4pf5h7zip-click-345983.mp3" id="4_eb6dy"]
+[ext_resource type="Script" uid="uid://fv54xwf7sl0i" path="res://scripts/player_hand.gd" id="4_jyhfs"]
+[ext_resource type="Script" uid="uid://65jba00crf8b" path="res://scripts/opponent_hand.gd" id="4_o6xl0"]
+[ext_resource type="PackedScene" uid="uid://oy62kyq4164a" path="res://scenes/deck.tscn" id="4_tbgi4"]
+[ext_resource type="PackedScene" uid="uid://c7v76sd1g3ggn" path="res://scenes/input_manager.tscn" id="5_tbgi4"]
+[ext_resource type="Script" uid="uid://0ytmgc0fgxxl" path="res://scripts/turn_manager.gd" id="6_tefeu"]
+[ext_resource type="PackedScene" uid="uid://3jv11xkodouk" path="res://scenes/choose_trump.tscn" id="9_85g3d"]
+[ext_resource type="Script" uid="uid://bxwqvdkp0c4n8" path="res://scripts/opponent_ai.gd" id="10_choun"]
+[ext_resource type="PackedScene" uid="uid://dsaudfvs6ixud" path="res://scenes/earned_card_slots.tscn" id="10_ya4ey"]
+[ext_resource type="Script" uid="uid://buximq7048ghq" path="res://scripts/exit_game_button.gd" id="13_trceg"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_eb6dy"]
+load_path = "res://.godot/imported/blankCard.png-c991daee9e4c40393a44456e39a2b23f.ctex"
+
+[node name="Main" type="Node2D" unique_id=956087518]
+
+[node name="TurnManager" type="Node" parent="." unique_id=1698359820]
+script = ExtResource("6_tefeu")
+
+[node name="BiddingManager" type="Node" parent="TurnManager" unique_id=921507048]
+script = ExtResource("2_ya4ey")
+
+[node name="BiddingUI" parent="TurnManager/BiddingManager" unique_id=1872875997 instance=ExtResource("3_a8y0u")]
+visible = false
+
+[node name="CardManager" type="Node2D" parent="." unique_id=1133940003]
+script = ExtResource("1_0wfyh")
+
+[node name="CardHoverClick" type="AudioStreamPlayer" parent="CardManager" unique_id=406655848]
+stream = ExtResource("4_eb6dy")
+volume_db = -10.0
+bus = &"Sounds"
+
+[node name="CardSlot" parent="." unique_id=284924708 instance=ExtResource("3_sugp2")]
+position = Vector2(960, 540)
+
+[node name="Deck" parent="." unique_id=424754605 instance=ExtResource("4_tbgi4")]
+position = Vector2(661, 512)
+
+[node name="InputManager" parent="." unique_id=1968497615 instance=ExtResource("5_tbgi4")]
+
+[node name="OpponentHand" type="Node2D" parent="." unique_id=221606903]
+script = ExtResource("4_o6xl0")
+
+[node name="PlayerHand" type="Node2D" parent="." unique_id=871445840]
+script = ExtResource("4_jyhfs")
+
+[node name="LeadSuit" type="Sprite2D" parent="." unique_id=181224928]
+position = Vector2(1110, 354)
+scale = Vector2(2, 2)
+texture = SubResource("CompressedTexture2D_eb6dy")
+
+[node name="SuitSprite" type="Sprite2D" parent="LeadSuit" unique_id=208522227]
+scale = Vector2(0.5, 0.5)
+
+[node name="Label" type="Label" parent="LeadSuit" unique_id=468183540]
+offset_left = -33.0
+offset_top = -60.5
+offset_right = 101.0
+offset_bottom = -18.5
+scale = Vector2(0.5, 0.5)
+theme_override_font_sizes/font_size = 30
+text = "Lead Suit"
+horizontal_alignment = 1
+
+[node name="TrumpSuit" type="Sprite2D" parent="." unique_id=387634545]
+position = Vector2(810, 354)
+scale = Vector2(2, 2)
+texture = SubResource("CompressedTexture2D_eb6dy")
+
+[node name="SuitSprite" type="Sprite2D" parent="TrumpSuit" unique_id=1684710408]
+scale = Vector2(0.5, 0.5)
+
+[node name="Label" type="Label" parent="TrumpSuit" unique_id=931096724]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -72.0
+offset_top = -60.0
+offset_right = 88.0
+offset_bottom = -18.0
+grow_horizontal = 2
+scale = Vector2(0.5, 0.5)
+theme_override_font_sizes/font_size = 30
+text = "Trump Suit"
+horizontal_alignment = 1
+
+[node name="StrongestCard" type="Sprite2D" parent="." unique_id=56043839]
+position = Vector2(1110, 750)
+scale = Vector2(2, 2)
+texture = SubResource("CompressedTexture2D_eb6dy")
+
+[node name="StrongestSuit" type="Sprite2D" parent="StrongestCard" unique_id=278293786]
+position = Vector2(-15.5, -22.5)
+scale = Vector2(0.25, 0.25)
+
+[node name="Label" type="Label" parent="StrongestCard" unique_id=1103289178]
+offset_left = -46.0
+offset_top = -57.0
+offset_right = 139.0
+offset_bottom = -15.0
+scale = Vector2(0.5, 0.5)
+theme_override_font_sizes/font_size = 30
+text = "Card To Beat"
+horizontal_alignment = 1
+
+[node name="Timer" type="Timer" parent="." unique_id=877192666]
+
+[node name="OpponentAI" type="Node" parent="." unique_id=1025403211]
+script = ExtResource("10_choun")
+
+[node name="ChooseTrump" parent="." unique_id=919665423 instance=ExtResource("9_85g3d")]
+visible = false
+z_index = 50
+position = Vector2(345, 369)
+scale = Vector2(5, 5)
+
+[node name="EarnedCardSlots" parent="." unique_id=998689875 instance=ExtResource("10_ya4ey")]
+visible = false
+
+[node name="ExitGameButton" type="Button" parent="." unique_id=522549160]
+offset_left = 1861.0
+offset_top = 21.0
+offset_right = 1898.0
+offset_bottom = 52.0
+text = "Exit"
+script = ExtResource("13_trceg")

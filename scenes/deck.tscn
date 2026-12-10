@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://oy62kyq4164a"]
+
+[ext_resource type="Script" uid="uid://ced5icqn6jb2x" path="res://scripts/deck.gd" id="1_6rnap"]
+[ext_resource type="Texture2D" uid="uid://cqjlng7onelrc" path="res://assets/cardBack.png" id="1_sdhao"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ka624"]
+size = Vector2(100, 128)
+
+[node name="Deck" type="Node2D" unique_id=424754605]
+script = ExtResource("1_6rnap")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=175903848]
+scale = Vector2(2, 2)
+texture = ExtResource("1_sdhao")
+
+[node name="Sprite2D2" type="Sprite2D" parent="Sprite2D" unique_id=1685427266]
+position = Vector2(-2, -2)
+texture = ExtResource("1_sdhao")
+
+[node name="Sprite2D3" type="Sprite2D" parent="Sprite2D/Sprite2D2" unique_id=805138926]
+position = Vector2(-2, -2)
+texture = ExtResource("1_sdhao")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=171148097]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1435025520]
+shape = SubResource("RectangleShape2D_ka624")

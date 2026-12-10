@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://dsaudfvs6ixud"]
+
+[ext_resource type="Texture2D" uid="uid://du5o0bw3858mi" path="res://assets/cardSlot.png" id="1_p1oka"]
+
+[node name="EarnedCardSlots" type="Node2D" unique_id=998689875]
+
+[node name="EarnedCardSlot0" type="Sprite2D" parent="." unique_id=757908815]
+position = Vector2(960, 810)
+rotation = 1.5707964
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot1" type="Sprite2D" parent="." unique_id=2019457445]
+position = Vector2(960, 180)
+rotation = -1.5707964
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot2" type="Sprite2D" parent="." unique_id=35467556]
+position = Vector2(350, 540)
+rotation = 3.1415927
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot3" type="Sprite2D" parent="." unique_id=481516571]
+position = Vector2(1650, 540)
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot4" type="Sprite2D" parent="." unique_id=631271074]
+position = Vector2(1650, 270)
+rotation = -0.7853982
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot5" type="Sprite2D" parent="." unique_id=211088901]
+position = Vector2(350, 270)
+rotation = 0.7853982
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot6" type="Sprite2D" parent="." unique_id=1763372852]
+position = Vector2(350, 810)
+rotation = -0.7853982
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
+
+[node name="EarnedCardSlot7" type="Sprite2D" parent="." unique_id=1209165981]
+position = Vector2(1650, 810)
+rotation = 0.7853982
+scale = Vector2(2, 2)
+texture = ExtResource("1_p1oka")
