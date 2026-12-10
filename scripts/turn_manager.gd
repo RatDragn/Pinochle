@@ -1,6 +1,7 @@
 extends Node
 
 signal round_end
+signal new_hand
 
 enum PLAYER_NUMBER {
 	player1,
@@ -43,6 +44,7 @@ func _ready() -> void:
 	]
 	
 	$"../ChooseTrump".connect("trump_chosen", choose_trump)
+	$"../Deck".connect("cards_dealt", bidding_phase)
 
 
 func bidding_phase() -> void:
@@ -97,6 +99,10 @@ func next_bid() -> void:
 		player_bid()
 
 
+func new_round() -> void:
+	pass
+
+
 func opponent_bid() -> void:
 	var player : int = turn_order[turn_order_counter]
 	var hand : Array[Node2D] = hand_reference[player]
@@ -138,4 +144,9 @@ func play_round() -> void:
 			turn_order_counter = turn_order.find(card_manager_reference.strongest_card.card_owner) # The player that won the round starts the next one
 			first_player_to_play = turn_order_counter
 			emit_signal("round_end")
-			#break
+			
+			if card_manager_reference.all_cards_played:
+				timer.start() # Wait 2 seconds
+				await timer.timeout
+				emit_signal("new_hand")
+				break

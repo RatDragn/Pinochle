@@ -1,12 +1,8 @@
 extends Node2D
 
-const PLAYER_CARD_SCENE_PATH := "res://scenes/card.tscn"
-const OPPONENT_CARD_SCENE_PATH := "res://scenes/opponent_card.tscn"
+signal cards_dealt
 
-const CARD_SCENES := [
-	PLAYER_CARD_SCENE_PATH,
-	OPPONENT_CARD_SCENE_PATH
-]
+const CARD_SCENE_PATH := "res://scenes/card.tscn"
 
 var game_deck := [
 	"ace_club", "ace_diamond", "ace_spade", "ace_heart",
@@ -17,6 +13,8 @@ var game_deck := [
 	"nine_club", "nine_diamond", "nine_spade", "nine_heart"
 ]
 
+var game_deck_nodes : Array[Node2D] = []
+
 var card_database_reference : Script
 var num_players : int
 var player_array : Array[Node2D]
@@ -26,9 +24,10 @@ func _ready() -> void:
 	num_players = $"../TurnManager".num_players
 	player_array.append($"../PlayerHand")
 	player_array.append($"../OpponentHand")
+	#game_deck.append_array(game_deck)
 	game_deck.shuffle()
 	card_database_reference = preload("res://scripts/card_database.gd")
-	#game_deck.append_array(game_deck)
+	$"../CardManager".connect("deck_ready", deck_visible)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -36,22 +35,13 @@ func _process(delta: float) -> void:
 	pass
 
 
-func draw_card() -> void:
-	if game_deck.size() >= num_players: # Edge case if somehow the deck runs out of cards while drawing
-		for player in num_players:
+func draw_cards() -> void:
+	while game_deck.size() >= num_players: # First turn initialize cards
+		for player in num_players: # Move cards from deck to player hands
 			var card_drawn_name : String = game_deck[0]
 			game_deck.erase(card_drawn_name)
 			
-			if game_deck.size() == 0:
-				$Area2D/CollisionShape2D.disabled = true
-				$Sprite2D.visible = false
-			
-			var card_scene : Object
-			if player == 0:
-					card_scene = preload(CARD_SCENES[0])
-			elif player == 1:
-					card_scene = preload(CARD_SCENES[1])
-			
+			var card_scene : Object = preload(CARD_SCENE_PATH)
 			var new_card : Node2D = card_scene.instantiate()
 			var card_image_path := "res://assets/%s.png" % card_drawn_name.get_slice('_', 0)
 			new_card.get_node("Sprite").texture = load(card_image_path)
@@ -63,6 +53,28 @@ func draw_card() -> void:
 			
 			$"../CardManager".add_child(new_card)
 			new_card.name = card_drawn_name
-			if player == 0: # Disables the player's hand until trump is chosen
-				new_card.collision.disabled = true
+			new_card.collision.disabled = true
+			if player: # Hides opponent's cards from the player
+				new_card.get_node("SpriteCardBack").visible = true
 			player_array[player].add_card_to_hand(new_card)
+	while game_deck_nodes.size() >= num_players: # Nodes are already initialized
+		for player in num_players:# Move cards from deck to player hands
+			var card : Node2D = game_deck_nodes[0]
+			card.visible = true
+			game_deck_nodes.erase(card)
+			if player: # Hides opponent's cards from the player
+				card.get_node("SpriteCardBack").visible = true
+			else:
+				card.get_node("SpriteCardBack").visible = false
+			player_array[player].add_card_to_hand(card)
+			card.card_owner = player
+	
+	$Area2D/CollisionShape2D.disabled = true# Hide deck after cards are dealt
+	$Sprite2D.visible = false
+	
+	emit_signal("cards_dealt")
+
+
+func deck_visible() -> void:
+	$Area2D/CollisionShape2D.disabled = false
+	$Sprite2D.visible = true

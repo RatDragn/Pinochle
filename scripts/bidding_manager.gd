@@ -70,7 +70,6 @@ func bid_submitted() -> void:
 
 
 func get_meld(hand : Array[Node2D], trump_suit : String = $"../../CardManager".trump_suit) -> int:
-	print($"../../CardManager".trump_suit)
 	var meld_run := 0
 	var meld_marriage := 0
 	var meld_nine_trump := 0

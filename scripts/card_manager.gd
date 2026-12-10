@@ -1,15 +1,18 @@
 extends Node2D
 
 signal card_played
-signal all_cards_played
+signal deck_ready
 
 const COLLISION_LAYER_CARD := 1
 const COLLISION_LAYER_CARD_SLOT := 2
 
+var hand_reference : Array[Node2D]
+var deck_reference : Node2D
+var turn_manager_reference : Node
+
 var screen_size : Vector2
 var card_being_hovered : Node2D
 var card_being_dragged : Node2D
-var hand_reference : Array[Node2D]
 var num_cards_on_table := 0
 var cards_on_table : Array[Node2D] = []
 var strongest_card : Node2D
@@ -17,6 +20,7 @@ var card_slot_position : Vector2
 var led_suit : String
 var trump_suit : String
 var hover_sound : AudioStreamPlayer
+var all_cards_played : bool = false
 
 
 # Called when the node enters the scene tree for the first time.
@@ -26,9 +30,13 @@ func _ready() -> void:
 		$"../PlayerHand",
 		$"../OpponentHand"
 	]
+	deck_reference = $"../Deck"
+	turn_manager_reference = $"../TurnManager"
+	
 	card_slot_position = $"../CardSlot".position
 	$"../InputManager".connect("left_mouse_button_released", on_left_click_released)
-	$"../TurnManager".connect("round_end", on_round_end)
+	turn_manager_reference.connect("round_end", on_round_end)
+	turn_manager_reference.connect("new_hand", reset_deck)
 	hover_sound = $CardHoverClick
 
 
@@ -99,7 +107,6 @@ func check_if_card_is_legal(card: Node2D) -> bool:
 
 func connect_card_signals(card : Node2D) -> void:
 	card.hovered.connect(on_hovered_over_card)
-	#card.hovered_off.connect(on_hovered_off_card)
 
 
 func get_highest_z_index_card(cards) -> Node2D:
@@ -173,7 +180,7 @@ func on_round_end() -> void:
 	num_cards_on_table = 0
 	
 	if !hand_reference[0].player_hand:
-		emit_signal("all_cards_played")
+		all_cards_played = true
 
 
 func play_card(card: Node2D, player : int) -> void:
@@ -184,6 +191,7 @@ func play_card(card: Node2D, player : int) -> void:
 	card.sprite_card_back.visible = false
 	card.sprite.visible = true
 	
+	card.collision.disabled = true
 	hand_reference[player].remove_card_from_hand(card)
 	hand_reference[player].animate_card_to_position(card, card_slot_position)
 	cards_on_table.append(card)
@@ -219,9 +227,22 @@ func raycast_check_for_card_slot() -> Node2D:
 	return null
 
 
+func reset_deck() -> void:
+	for player in hand_reference:
+		deck_reference.game_deck_nodes.append_array(player.earned_cards)
+		for card in player.earned_cards:
+			card.position = deck_reference.position
+			card.rotation_degrees = 0
+			card.visible = false
+		player.earned_cards.clear()
+	deck_reference.game_deck_nodes.shuffle()
+	all_cards_played = false
+	emit_signal("deck_ready")
+
+
 func start_dragging(card : Node2D) -> void:
 	card_being_dragged = card
-	card.sprite.rotation_degrees = 0
+	card.rotation_degrees = 0
 	
 	var active_tweens = get_tree().get_processed_tweens()
 	for tween in active_tweens: # Stops tweens if one is playing when the player grabs a card
@@ -231,12 +252,11 @@ func start_dragging(card : Node2D) -> void:
 
 func stop_dragging() -> void:
 	var card_slot_found : Node2D = raycast_check_for_card_slot()
-	if !card_slot_found || !check_if_card_is_legal(card_being_dragged):
-		hand_reference[0].add_card_to_hand(card_being_dragged)
-	else:
-		card_being_dragged.collision.disabled = true
+	if card_slot_found && check_if_card_is_legal(card_being_dragged):
 		play_card(card_being_dragged, 0)
 		emit_signal("card_played")
+	else:
+		hand_reference[0].add_card_to_hand(card_being_dragged)
 	
 	card_being_dragged = null
 

@@ -38,8 +38,8 @@ func raycast_at_cursor() -> void:
 			if card_found:
 				card_manager_reference.start_dragging(card_found)
 		elif result_collision_mask == COLLISION_LAYER_DECK: # deck clicked
-			while deck_reference.game_deck:
-				deck_reference.draw_card()
+			#while deck_reference.game_deck:
+			deck_reference.draw_cards()
 			#$"../ChooseTrump".visible = true
 			#$"../TurnManager/BiddingManager/BiddingUI".visible = true
-			$"../TurnManager".bidding_phase()
+			#$"../TurnManager".bidding_phase()

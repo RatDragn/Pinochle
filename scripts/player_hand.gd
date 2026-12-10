@@ -74,5 +74,6 @@ func update_hand_positions() -> void:
 		y_offset = -pow(i, 2) + (player_hand.size() - 1) * i
 		
 		card.hand_position = Vector2(calculate_card_position(i), hand_y_position - y_offset)
-		card.sprite.rotation_degrees = rotation_offset
+		card.rotation_degrees = rotation_offset
+		#card.collision.rotation_degrees = rotation_offset
 		animate_card_to_position(card, card.hand_position)
