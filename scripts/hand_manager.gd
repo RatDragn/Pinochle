@@ -37,7 +37,7 @@ func add_card_to_hand(card : Node2D, player_num : int) -> void:
 	if card not in cur_hand:
 		cur_hand.insert(0, card)
 		cur_hand.sort_custom(sort_by_strongest)
-		cur_hand.sort_custom(sort_by_suit)
+		sort_by_suit_stable(cur_hand)
 	else:
 		animate_card_to_position(card, card.hand_position, player_num)
 	update_hand_positions(player_num)
@@ -78,15 +78,43 @@ func sort_by_strongest(a : Node2D, b : Node2D) -> bool:
 	return false
 
 
-func sort_by_suit(a : Node2D, b : Node2D) -> bool:
-	if a.card_suit == "diamond": # Prevents 2 red suits being next to each other
-		return false
-	if b.card_suit == "diamond":
-		return true
+func sort_by_suit_stable(cards : Array[Node2D]): # Counting sort
+	var suit_counts : Array[int] = [0, 0, 0, 0]
 	
-	if a.card_suit > b.card_suit:
-		return true
-	return false
+	for card in cards:
+		if card.card_suit == "spade":
+			suit_counts[0] += 1
+		elif card.card_suit == "heart":
+			suit_counts[1] += 1
+		elif card.card_suit == "club":
+			suit_counts[2] += 1
+		elif card.card_suit == "diamond":
+			suit_counts[3] += 1
+	
+	for i in range(1, suit_counts.size()):
+		suit_counts[i] += suit_counts[i-1]
+	
+	suit_counts.pop_back()
+	suit_counts.push_front(0)
+	
+	var new_array : Array[Node2D] = cards.duplicate()
+	
+	for i in range(cards.size()):
+		var card : Node2D  = cards[i]
+		if card.card_suit == "spade":
+			new_array[suit_counts[0]] = cards[i]
+			suit_counts[0] += 1
+		elif card.card_suit == "heart":
+			new_array[suit_counts[1]] = cards[i]
+			suit_counts[1] += 1
+		elif card.card_suit == "club":
+			new_array[suit_counts[2]] = cards[i]
+			suit_counts[2] += 1
+		elif card.card_suit == "diamond":
+			new_array[suit_counts[3]] = cards[i]
+			suit_counts[3] += 1
+	
+	cards.assign(new_array)
 
 
 func update_hand_positions(player_num : int) -> void:

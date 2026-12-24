@@ -23,7 +23,7 @@ var hand_manager_reference : Node
 func _ready() -> void:
 	num_players = $"../TurnManager".num_players
 	hand_manager_reference = $"../HandManager"
-	#game_deck.append_array(game_deck)
+	game_deck.append_array(game_deck)
 	card_database_reference = preload("res://scripts/card_database.gd")
 	$"../CardManager".connect("deck_ready", deck_visible)
 	

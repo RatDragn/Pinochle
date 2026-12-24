@@ -96,7 +96,7 @@ func next_bid() -> void:
 		else:
 			print("dumping")
 			emit_signal("last_bid")
-		await get_tree().create_timer(7).timeout
+		await get_tree().create_timer(5).timeout
 		
 		turn_order_counter = first_player_to_play
 		bidding_manager_reference.bidding_phase_end()
