@@ -18,12 +18,14 @@ var game_deck_nodes : Array[Node2D] = []
 var card_database_reference : Script
 var num_players : int
 var player_array : Array[Node2D]
+var hand_manager_reference : Node
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	num_players = $"../TurnManager".num_players
 	player_array.append($"../PlayerHand")
 	player_array.append($"../OpponentHand")
+	hand_manager_reference = $"../HandManager"
 	#game_deck.append_array(game_deck)
 	card_database_reference = preload("res://scripts/card_database.gd")
 	$"../CardManager".connect("deck_ready", deck_visible)
@@ -62,7 +64,8 @@ func draw_cards() -> void:
 			card.get_node("SpriteCardBack").visible = true
 		else:
 			card.get_node("SpriteCardBack").visible = false
-		player_array[player].add_card_to_hand(card)
+		#player_array[player].add_card_to_hand(card)
+		hand_manager_reference.add_card_to_hand(card, player)
 		card.card_owner = player
 		
 		player = (player + 1) % num_players

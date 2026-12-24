@@ -69,7 +69,7 @@ func get_aces(hand : Array[Node2D]) -> int: # Returns the number of aces
 	return num_aces
 
 
-func get_bid(hand : Array[Node2D], is_last_bidder : bool = false) -> int: # Returns an int of the opponent's bid
+func get_bid(hand : Array[Node2D], is_last_bidder : bool) -> int: # Returns an int of the opponent's bid
 	var strongest_suit : int = get_strongest_suit(hand)
 	var meld : int
 	if strongest_suit == 0:
@@ -85,8 +85,6 @@ func get_bid(hand : Array[Node2D], is_last_bidder : bool = false) -> int: # Retu
 	var cur_bid = bidding_manager_reference.current_bid
 	if is_last_bidder && bid > cur_bid: # One-ups the current bid if the opponent is the last bidder and has enough meld
 			return cur_bid + 1
-	if bid < cur_bid: # Pass if bid is too high
-		return -1
 	return  bid
 
 

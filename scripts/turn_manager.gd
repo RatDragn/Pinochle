@@ -2,6 +2,7 @@ extends Node
 
 signal round_end
 signal new_hand
+signal last_bid
 
 enum PLAYER_NUMBER {
 	player1,
@@ -16,7 +17,7 @@ enum PLAYER_NUMBER {
 
 var timer : Node
 var card_slot : Node2D
-var hand_reference : Array[Array]
+var hand_manager_reference : Node
 var card_manager_reference : Node2D
 var bidding_manager_reference : Node
 var opponent_ai : Node
@@ -38,10 +39,7 @@ func _ready() -> void:
 	timer = $"../Timer"
 	timer.one_shot = true
 	timer.wait_time = 2
-	hand_reference = [
-		$"../PlayerHand".player_hand,
-		$"../OpponentHand".player_hand
-	]
+	hand_manager_reference = $"../HandManager"
 	
 	$"../ChooseTrump".connect("trump_chosen", choose_trump)
 	$"../Deck".connect("cards_dealt", bidding_phase)
@@ -49,10 +47,7 @@ func _ready() -> void:
 
 func bidding_phase() -> void:
 	bidding_manager_reference.bidding_phase_start()
-	if turn_order_counter: # Next opponent's bid
-		opponent_bid()
-	else: # Allows the player to bid
-		player_bid()
+	next_bid()
 
 
 func choose_trump(suit : String) -> void:
@@ -81,47 +76,58 @@ func generate_turn_order() -> void:
 		turn_order.insert(target_index, player)
 
 
+func get_current_player_id() -> int:
+	return turn_order[turn_order_counter]
+
+
 func next_bid() -> void:
 	turn_order_counter = (turn_order_counter + 1) % num_players # Increments to the next player
-	
 	if turn_order_counter == first_player_to_play:
-		first_player_to_play = bidding_manager_reference.highest_bidder
-		turn_order_counter = first_player_to_play
+		if bidding_manager_reference.highest_bidder != -1: # Someone has bid
+			if turn_order_counter: # Dealer bids last
+				timer.start() # Wait 2 seconds
+				await timer.timeout
+				opponent_bid(true)
+			else:
+				player_bid()
+				await bidding_manager_reference.player_has_bid
+			first_player_to_play = bidding_manager_reference.highest_bidder
+			print("updated first to play")
+		else:
+			print("dumping")
+			emit_signal("last_bid")
+		await get_tree().create_timer(7).timeout
 		
+		turn_order_counter = first_player_to_play
 		bidding_manager_reference.bidding_phase_end()
 		$"../ChooseTrump".visible = true
-	
 	elif turn_order_counter: # Next opponent's bid
 		timer.start() # Wait 2 seconds
 		await timer.timeout
 		opponent_bid()
+		next_bid()
 	else: # Allows the player to bid
 		player_bid()
+		await bidding_manager_reference.player_has_bid
+		next_bid()
 
 
-func new_round() -> void:
-	pass
-
-
-func opponent_bid() -> void:
+func opponent_bid(is_last_bidder : bool = false) -> void:
 	var player : int = turn_order[turn_order_counter]
-	var hand : Array[Node2D] = hand_reference[player]
+	var hand : Array[Node2D] = hand_manager_reference.player_hands[player]
 	if hand:
-		bidding_manager_reference.opponent_bid(opponent_ai.get_bid(hand))
-	next_bid()
+		bidding_manager_reference.opponent_bid(opponent_ai.get_bid(hand, is_last_bidder))
 
 
 func opponent_turn() -> void:
 	var player : int = turn_order[turn_order_counter]
-	var hand : Array[Node2D] = hand_reference[player]
+	var hand : Array[Node2D] = hand_manager_reference.player_hands[player]
 	if hand:
 		card_manager_reference.play_card(opponent_ai.choose_card(hand), player)
 
 
 func player_bid() -> void:
 	bidding_manager_reference.start_bidding()
-	await bidding_manager_reference.player_has_bid
-	next_bid()
 
 
 func play_round() -> void:
@@ -129,7 +135,7 @@ func play_round() -> void:
 		if turn_order_counter: # Next opponent's turn
 			opponent_turn()
 		else: # Player's turn
-			var hand : Array[Node2D] = hand_reference[PLAYER_NUMBER.player1]
+			var hand : Array[Node2D] = hand_manager_reference.player_hands[PLAYER_NUMBER.player1]
 			for cur_card in hand: # Re-enables the player's hand on their turn
 				cur_card.collision.disabled = false
 			await card_manager_reference.card_played

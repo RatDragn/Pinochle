@@ -5,12 +5,11 @@
 [ext_resource type="PackedScene" uid="uid://d3yhre2hecsw6" path="res://scenes/bidding_ui.tscn" id="3_a8y0u"]
 [ext_resource type="PackedScene" uid="uid://ow72r33uutnt" path="res://scenes/card_slot.tscn" id="3_sugp2"]
 [ext_resource type="AudioStream" uid="uid://cgvhwpisiqmx0" path="res://sounds/u_u4pf5h7zip-click-345983.mp3" id="4_eb6dy"]
-[ext_resource type="Script" uid="uid://fv54xwf7sl0i" path="res://scripts/player_hand.gd" id="4_jyhfs"]
-[ext_resource type="Script" uid="uid://65jba00crf8b" path="res://scripts/opponent_hand.gd" id="4_o6xl0"]
 [ext_resource type="PackedScene" uid="uid://oy62kyq4164a" path="res://scenes/deck.tscn" id="4_tbgi4"]
 [ext_resource type="PackedScene" uid="uid://c7v76sd1g3ggn" path="res://scenes/input_manager.tscn" id="5_tbgi4"]
 [ext_resource type="Script" uid="uid://0ytmgc0fgxxl" path="res://scripts/turn_manager.gd" id="6_tefeu"]
 [ext_resource type="PackedScene" uid="uid://3jv11xkodouk" path="res://scenes/choose_trump.tscn" id="9_85g3d"]
+[ext_resource type="Script" uid="uid://c4xe3ei8f4rgf" path="res://scripts/hand_manager.gd" id="9_jkv2x"]
 [ext_resource type="Script" uid="uid://bxwqvdkp0c4n8" path="res://scripts/opponent_ai.gd" id="10_choun"]
 [ext_resource type="PackedScene" uid="uid://dsaudfvs6ixud" path="res://scenes/earned_card_slots.tscn" id="10_ya4ey"]
 [ext_resource type="Script" uid="uid://buximq7048ghq" path="res://scripts/exit_game_button.gd" id="13_trceg"]
@@ -45,11 +44,8 @@ position = Vector2(661, 512)
 
 [node name="InputManager" parent="." unique_id=1968497615 instance=ExtResource("5_tbgi4")]
 
-[node name="OpponentHand" type="Node2D" parent="." unique_id=221606903]
-script = ExtResource("4_o6xl0")
-
-[node name="PlayerHand" type="Node2D" parent="." unique_id=871445840]
-script = ExtResource("4_jyhfs")
+[node name="HandManager" type="Node" parent="." unique_id=1700667256]
+script = ExtResource("9_jkv2x")
 
 [node name="LeadSuit" type="Sprite2D" parent="." unique_id=181224928]
 position = Vector2(1110, 354)

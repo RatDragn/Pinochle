@@ -6,7 +6,6 @@ signal deck_ready
 const COLLISION_LAYER_CARD := 1
 const COLLISION_LAYER_CARD_SLOT := 2
 
-var hand_reference : Array[Node2D]
 var deck_reference : Node2D
 var turn_manager_reference : Node
 
@@ -23,13 +22,13 @@ var hover_sound : AudioStreamPlayer
 var all_cards_played : bool = false
 
 
+var hand_manager_reference : Node
+
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	screen_size = get_viewport_rect().size
-	hand_reference = [
-		$"../PlayerHand",
-		$"../OpponentHand"
-	]
+	hand_manager_reference = $"../HandManager"
 	deck_reference = $"../Deck"
 	turn_manager_reference = $"../TurnManager"
 	
@@ -55,7 +54,7 @@ func _process(delta: float) -> void:
 
 
 func check_if_card_is_legal(card: Node2D) -> bool:
-	var hand : Array[Node2D] = hand_reference[0].player_hand
+	var hand : Array[Node2D] = hand_manager_reference.player_hands[0]
 	var played_suit : String = card.card_suit
 	if !hand:
 		return false
@@ -94,11 +93,11 @@ func check_if_card_is_legal(card: Node2D) -> bool:
 		return true # Card legal if it beats the strongest card
 	
 	if playable_cards:
-		playable_cards.sort_custom(hand_reference[0].sort_by_strongest)
+		playable_cards.sort_custom(hand_manager_reference.sort_by_strongest)
 		if playable_cards[0].card_strength > strongest_card.card_strength:
 			return false # Card not legal if the player can beat the strongest card, but did not
 	elif trump_cards:
-		trump_cards.sort_custom(hand_reference[0].sort_by_strongest)
+		trump_cards.sort_custom(hand_manager_reference.sort_by_strongest)
 		if trump_cards[0].card_strength > strongest_card.card_strength:
 			return false # Card not legal if the player can beat the strongest card, but did not
 	
@@ -133,7 +132,7 @@ func highlight_card(card : Node2D, hovering : bool) -> void: # Enlarges card and
 	else:
 		card_being_hovered = null
 		card.scale = Vector2(1, 1)
-		if card in hand_reference[0].player_hand: # Prevents z index from changing if card was played
+		if card in hand_manager_reference.player_hands[0]: # Prevents z index from changing if card was played
 			if card.z_index > 800: # Prevents z index from incorrectly changing when letting go of the card
 				card.z_index -= 999
 
@@ -162,10 +161,10 @@ func on_left_click_released() -> void:
 
 func on_round_end() -> void:
 	var owner : int = strongest_card.card_owner
-	hand_reference[owner].earned_cards.append_array(cards_on_table)
+	hand_manager_reference.player_earned_cards[owner].append_array(cards_on_table)
 	var slot : Node2D = $"../EarnedCardSlots/".get_node("EarnedCardSlot%s" % str(owner))
 	for card in cards_on_table:
-		hand_reference[owner].animate_card_to_position(card, slot.position)
+		hand_manager_reference.animate_card_to_position(card, slot.position, owner)
 		card.rotation_degrees = slot.rotation_degrees
 	
 	for cur_card in cards_on_table:
@@ -179,7 +178,7 @@ func on_round_end() -> void:
 	$"../StrongestCard/StrongestSuit".texture = null
 	num_cards_on_table = 0
 	
-	if !hand_reference[0].player_hand:
+	if !hand_manager_reference.player_hands[0]:
 		all_cards_played = true
 
 
@@ -192,12 +191,12 @@ func play_card(card: Node2D, player : int) -> void:
 	card.sprite.visible = true
 	
 	card.collision.disabled = true
-	hand_reference[player].remove_card_from_hand(card)
-	hand_reference[player].animate_card_to_position(card, card_slot_position)
+	hand_manager_reference.remove_card_from_hand(card, player)
+	hand_manager_reference.animate_card_to_position(card, card_slot_position, player)
 	cards_on_table.append(card)
 	num_cards_on_table += 1
 	card.z_index = num_cards_on_table # Makes last card put down, appear on top
-	
+	card.rotation_degrees = 0
 	update_strongest_card()
 
 
@@ -228,7 +227,7 @@ func raycast_check_for_card_slot() -> Node2D:
 
 
 func reset_deck() -> void:
-	for player in hand_reference:
+	for player in hand_manager_reference.player_hands:
 		for card in player.earned_cards:
 			card.position = deck_reference.position
 			card.rotation_degrees = 0
@@ -254,7 +253,7 @@ func stop_dragging() -> void:
 		play_card(card_being_dragged, 0)
 		emit_signal("card_played")
 	else:
-		hand_reference[0].add_card_to_hand(card_being_dragged)
+		hand_manager_reference.add_card_to_hand(card_being_dragged, 0)
 	
 	card_being_dragged = null
 
