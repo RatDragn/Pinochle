@@ -227,12 +227,12 @@ func raycast_check_for_card_slot() -> Node2D:
 
 
 func reset_deck() -> void:
-	for player in hand_manager_reference.player_hands:
-		for card in player.earned_cards:
+	for player_cards in hand_manager_reference.player_earned_cards:
+		for card in player_cards:
 			card.position = deck_reference.position
 			card.rotation_degrees = 0
 			card.visible = false
-		player.earned_cards.clear()
+		player_cards.clear()
 	all_cards_played = false
 	emit_signal("deck_ready")
 

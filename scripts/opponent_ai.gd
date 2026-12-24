@@ -26,7 +26,7 @@ func choose_card(hand : Array[Node2D]) -> Node2D:
 	if !hand:
 		return
 	
-	hand.sort_custom($"../PlayerHand".sort_by_strongest)
+	hand.sort_custom($"../HandManager".sort_by_strongest)
 	if cards_on_table:
 		var playable_cards : Array[Node2D]
 		for cur_card in hand: # Adds cards of the same suit to playable cards
