@@ -34,7 +34,7 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_styi6")
 
 [node name="MarginContainer" type="MarginContainer" parent="Control/PanelContainer" unique_id=1257612475]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(296, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -43,18 +43,36 @@ size_flags_vertical = 4
 custom_minimum_size = Vector2(0, 500)
 layout_mode = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer" unique_id=2011895273]
-custom_minimum_size = Vector2(0, 200)
+[node name="MarginHighBid" type="MarginContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer" unique_id=2011895273]
+custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 
-[node name="HighBidText" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/MarginContainer" unique_id=1865671073]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer/MarginHighBid" unique_id=1778678972]
+layout_mode = 2
+
+[node name="HighBidText" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/MarginHighBid/VBoxContainer" unique_id=1865671073]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 25
 text = "Highest bid: 0"
 
+[node name="HighestBidderID" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/MarginHighBid/VBoxContainer" unique_id=1806416953]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 25
+
+[node name="MarginPreviousBid" type="MarginContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer" unique_id=1713297784]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
+[node name="PreviousBidText" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/MarginPreviousBid" unique_id=787833549]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 25
+
 [node name="InputContainer" type="VBoxContainer" parent="Control/PanelContainer/MarginContainer/VBoxContainer" unique_id=1314039482]
+visible = false
 layout_mode = 2
 
 [node name="Label" type="Label" parent="Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer" unique_id=1644471934]

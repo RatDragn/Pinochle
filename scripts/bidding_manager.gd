@@ -20,23 +20,25 @@ const meld_hundred_queens_value := 6
 const meld_hundred_jacks_value := 4
 const meld_pinochle_value := 4
 
-var bid_input_reference : SpinBox
-var high_bid_display_reference : Label
-var invalid_bid_reference : Label
+var bidding_ui_reference : Node2D
+var turn_manager_reference : Node
 
 var starting_bid : int
 var current_bid : int = 0
-var highest_bidder : int
+var highest_bidder : int = -1 # ID of player with the highest bid
+var dealer_id : int # ID of the last bidder
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	high_bid_display_reference = $BiddingUI/Control/PanelContainer/MarginContainer/VBoxContainer/MarginContainer/HighBidText
-	bid_input_reference = $BiddingUI/Control/PanelContainer/MarginContainer/VBoxContainer/InputContainer/BidInputBox
-	invalid_bid_reference = $BiddingUI/Control/InvalidBidText
+	bidding_ui_reference = $BiddingUI
+	turn_manager_reference = $".."
 	starting_bid = 16
 	
-	$BiddingUI.connect("submit_button_pressed", bid_submitted)
+	bidding_ui_reference.connect("submit_button_pressed", bid_submitted)
+	bidding_ui_reference.connect("pass_button_pressed", player_passed)
+	turn_manager_reference.connect("new_hand", reset_bids)
+	turn_manager_reference.connect("last_bid", dump_on_dealer)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -45,7 +47,7 @@ func _process(delta: float) -> void:
 
 
 func bidding_phase_end() -> void:
-	$BiddingUI.visible = false
+	bidding_ui_reference.visible = false
 
 
 func bidding_phase_start() -> void:
@@ -53,20 +55,22 @@ func bidding_phase_start() -> void:
 
 
 func bid_submitted() -> void:
-	var bid_value : int = bid_input_reference.value
+	var bid_value : int = bidding_ui_reference.bid_input_box.value
 	if bid_value > current_bid && bid_value >= starting_bid:
-		current_bid = bid_value
-		high_bid_display_reference.text = "Highest bid: %s" % str(current_bid)
+		bidding_ui_reference.hide_input_interface()
+		bidding_ui_reference.invalid_bid_text.visible = false
 		
-		#$BiddingUI/Control/PanelContainer/MarginContainer.visible = false
-		invalid_bid_reference.visible = false
-		
-		$BiddingUI.hide_input_interface()
-		#$BiddingUI.visible = false
+		update_high_bid(bid_value)
 		emit_signal("player_has_bid")
 	else:
-		invalid_bid_reference.text = "You must bid at least %s" % str(max(current_bid + 1, starting_bid))
-		invalid_bid_reference.visible = true
+		bidding_ui_reference.invalid_bid_text.text = "You must bid at least %s" % str(max(current_bid + 1, starting_bid))
+		bidding_ui_reference.invalid_bid_text.visible = true
+
+
+func dump_on_dealer() -> void:
+	update_high_bid(starting_bid - 1)
+	var text : String = "The bid was dumped on player %s for %s"
+	bidding_ui_reference.previous_bid_text.text = text % [str(turn_manager_reference.get_current_player_id() + 1), current_bid]
 
 
 func get_meld(hand : Array[Node2D], trump_suit : String = $"../../CardManager".trump_suit) -> int:
@@ -133,9 +137,36 @@ func get_meld(hand : Array[Node2D], trump_suit : String = $"../../CardManager".t
 
 func opponent_bid(bid_value : int) -> void:
 	if bid_value > current_bid && bid_value >= starting_bid:
-		current_bid = bid_value
-		high_bid_display_reference.text = "Highest bid: %s" % str(current_bid)
+		update_high_bid(bid_value)
+	else:
+		update_previous_bidders_action(true)
+
+
+func player_passed() -> void:
+	update_previous_bidders_action(true)
+	emit_signal("player_has_bid")
+
+
+func update_previous_bidders_action(passed : bool) -> void:
+	if passed:
+		bidding_ui_reference.previous_bid_text.text = "Player %s passed" % str(turn_manager_reference.get_current_player_id() + 1)
+	else:
+		var text : String = "Player %s bid %s"
+		bidding_ui_reference.previous_bid_text.text = text % [str(turn_manager_reference.get_current_player_id() + 1), current_bid]
+
+
+func reset_bids() -> void:
+	current_bid = 0
+	highest_bidder = -1
 
 
 func start_bidding() -> void:
-	$BiddingUI.show_input_interface()
+	bidding_ui_reference.show_input_interface()
+
+
+func update_high_bid(bid_value : int) -> void:
+	current_bid = bid_value
+	bidding_ui_reference.high_bid_text.text = "Highest bid: %s" % str(current_bid)
+	highest_bidder = turn_manager_reference.get_current_player_id()
+	bidding_ui_reference.highest_bidder_text.text = "Player %s has the high bid" % str(highest_bidder + 1)
+	update_previous_bidders_action(false)
