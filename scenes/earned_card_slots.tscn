@@ -23,30 +23,30 @@ scale = Vector2(2, 2)
 texture = ExtResource("1_p1oka")
 
 [node name="EarnedCardSlot3" type="Sprite2D" parent="." unique_id=481516571]
-position = Vector2(1650, 540)
+position = Vector2(1570, 540)
 scale = Vector2(2, 2)
 texture = ExtResource("1_p1oka")
 
 [node name="EarnedCardSlot4" type="Sprite2D" parent="." unique_id=631271074]
-position = Vector2(1650, 270)
-rotation = -0.7853982
+position = Vector2(1540, 270)
+rotation = -0.9599311
 scale = Vector2(2, 2)
 texture = ExtResource("1_p1oka")
 
 [node name="EarnedCardSlot5" type="Sprite2D" parent="." unique_id=211088901]
-position = Vector2(350, 270)
-rotation = 0.7853982
+position = Vector2(380, 270)
+rotation = 0.9599311
 scale = Vector2(2, 2)
 texture = ExtResource("1_p1oka")
 
 [node name="EarnedCardSlot6" type="Sprite2D" parent="." unique_id=1763372852]
-position = Vector2(350, 810)
-rotation = -0.7853982
+position = Vector2(380, 810)
+rotation = -0.9599311
 scale = Vector2(2, 2)
 texture = ExtResource("1_p1oka")
 
 [node name="EarnedCardSlot7" type="Sprite2D" parent="." unique_id=1209165981]
-position = Vector2(1650, 810)
-rotation = 0.7853982
+position = Vector2(1540, 810)
+rotation = 0.9599311
 scale = Vector2(2, 2)
 texture = ExtResource("1_p1oka")

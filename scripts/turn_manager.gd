@@ -20,8 +20,9 @@ var card_slot : Node2D
 var hand_manager_reference : Node
 var card_manager_reference : Node2D
 var bidding_manager_reference : Node
+var choose_trump_reference : Node2D
 var opponent_ai : Node
-var num_players : int = 2
+var num_players : int
 var turn_order: Array[int]
 var turn_order_counter : int = 0 # Index in turn_order of the player who's turn it is
 var first_player_to_play : int = 0 # Used to keep track of the index in turn_order of the player that starts the round
@@ -32,8 +33,9 @@ func _ready() -> void:
 	card_manager_reference = $"../CardManager"
 	opponent_ai = $"../OpponentAI"
 	bidding_manager_reference = $BiddingManager
+	choose_trump_reference = $"../ChooseTrump"
 	
-	num_players = 2
+	num_players = 8
 	generate_turn_order()
 	
 	timer = $"../Timer"
@@ -41,7 +43,7 @@ func _ready() -> void:
 	timer.wait_time = 2
 	hand_manager_reference = $"../HandManager"
 	
-	$"../ChooseTrump".connect("trump_chosen", choose_trump)
+	choose_trump_reference.connect("trump_chosen", choose_trump)
 	$"../Deck".connect("cards_dealt", bidding_phase)
 
 
@@ -54,7 +56,7 @@ func choose_trump(suit : String) -> void:
 	card_manager_reference.trump_suit = suit
 	card_manager_reference.led_suit = suit
 	$"../TrumpSuit/SuitSprite".texture = load("res://assets/%s.png" % suit)
-	$"../ChooseTrump".visible = false
+	choose_trump_reference.visible = false
 	
 	play_round()
 
@@ -82,28 +84,23 @@ func get_current_player_id() -> int:
 
 func next_bid() -> void:
 	turn_order_counter = (turn_order_counter + 1) % num_players # Increments to the next player
+	await get_tree().create_timer(4).timeout
 	if turn_order_counter == first_player_to_play:
 		if bidding_manager_reference.highest_bidder != -1: # Someone has bid
 			if turn_order_counter: # Dealer bids last
-				timer.start() # Wait 2 seconds
-				await timer.timeout
 				opponent_bid(true)
 			else:
 				player_bid()
 				await bidding_manager_reference.player_has_bid
 			first_player_to_play = bidding_manager_reference.highest_bidder
-			print("updated first to play")
 		else:
-			print("dumping")
 			emit_signal("last_bid")
 		await get_tree().create_timer(5).timeout
 		
 		turn_order_counter = first_player_to_play
 		bidding_manager_reference.bidding_phase_end()
-		$"../ChooseTrump".visible = true
+		choose_trump_reference.visible = true
 	elif turn_order_counter: # Next opponent's bid
-		timer.start() # Wait 2 seconds
-		await timer.timeout
 		opponent_bid()
 		next_bid()
 	else: # Allows the player to bid

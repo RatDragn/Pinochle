@@ -118,7 +118,6 @@ position = Vector2(345, 369)
 scale = Vector2(5, 5)
 
 [node name="EarnedCardSlots" parent="." unique_id=998689875 instance=ExtResource("10_ya4ey")]
-visible = false
 
 [node name="ExitGameButton" type="Button" parent="." unique_id=522549160]
 offset_left = 1861.0

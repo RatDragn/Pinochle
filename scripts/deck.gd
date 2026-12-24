@@ -18,14 +18,22 @@ var game_deck_nodes : Array[Node2D] = []
 var card_database_reference : Script
 var num_players : int
 var hand_manager_reference : Node
+var turn_manager_reference : Node
+var card_manager_reference : Node2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	num_players = $"../TurnManager".num_players
+	turn_manager_reference = $"../TurnManager"
 	hand_manager_reference = $"../HandManager"
+	card_manager_reference = $"../CardManager"
+	num_players = turn_manager_reference.num_players
+	
 	game_deck.append_array(game_deck)
+	if turn_manager_reference.num_players > 4:
+		game_deck.append_array(game_deck)
+	
 	card_database_reference = preload("res://scripts/card_database.gd")
-	$"../CardManager".connect("deck_ready", deck_visible)
+	card_manager_reference.connect("deck_ready", deck_visible)
 	
 	for i in range(game_deck.size()): # Initialize cards
 		var card_drawn_name : String = game_deck[i]
@@ -38,7 +46,7 @@ func _ready() -> void:
 		new_card.set("card_strength", card_database_reference.CARDS[card_drawn_name][0])
 		new_card.set("card_suit", card_database_reference.CARDS[card_drawn_name][1])
 		
-		$"../CardManager".add_child(new_card)
+		card_manager_reference.add_child(new_card)
 		new_card.name = card_drawn_name
 		new_card.visible = false
 		new_card.collision.disabled = true
@@ -61,7 +69,6 @@ func draw_cards() -> void:
 			card.get_node("SpriteCardBack").visible = true
 		else:
 			card.get_node("SpriteCardBack").visible = false
-		#player_array[player].add_card_to_hand(card)
 		hand_manager_reference.add_card_to_hand(card, player)
 		card.card_owner = player
 		
